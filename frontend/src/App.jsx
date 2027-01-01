@@ -139,18 +139,6 @@ export default function App() {
         />
       </div>
 
-      <footer className="page-footer">
-        <span>Decoupled React + Vite Frontend</span>
-        <span>·</span>
-        <a href={`${API_BASE_URL}/docs`} target="_blank" rel="noreferrer">
-          FastAPI Swagger Docs ↗
-        </a>
-        <span>·</span>
-        <a href={`${API_BASE_URL}/voice/config`} target="_blank" rel="noreferrer">
-          Voice Prompt &amp; Tools ↗
-        </a>
-      </footer>
-
       <TranscriptModal
         patient={transcriptState.patient}
         transcripts={transcriptState.items}

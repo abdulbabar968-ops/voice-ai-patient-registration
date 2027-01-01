@@ -373,25 +373,6 @@ th {
   padding: 28px 12px;
 }
 
-.page-footer {
-  margin-top: 24px;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
-.page-footer a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.page-footer a:hover {
-  text-decoration: underline;
-}
-
 .modal-backdrop {
   position: fixed;
   inset: 0;
