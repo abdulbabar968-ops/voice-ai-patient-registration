@@ -4,7 +4,7 @@ A decoupled, modular **Voice AI Patient Registration System** that collects stan
 
 ## Live Demo
 
-- **Phone Number to Call**: `<paste your provisioned Vapi / Retell / Twilio U.S. number here>`
+- **Phone Number to Call**: `+1 (469) 257-3196` (`+14692573196`)
 - **API Base URL**: `https://reconfirm-zap-clothes.ngrok-free.dev`
 - **Swagger / OpenAPI Docs**: `https://reconfirm-zap-clothes.ngrok-free.dev/docs`
 - **Voice Prompt & Tools Config**: `https://reconfirm-zap-clothes.ngrok-free.dev/voice/config`

@@ -1,6 +1,7 @@
 """OpenAI LLM adapter for structured speech-turn extraction and conversational replies."""
 import json
 import os
+import ssl
 from typing import Any
 
 import httpx
@@ -43,7 +44,7 @@ def extract_turn_with_openai(patient: dict[str, Any], utterance: str, stage: str
     }
 
     try:
-        with httpx.Client(timeout=20.0) as client:
+        with httpx.Client(verify=ssl.create_default_context(), timeout=20.0) as client:
             resp = client.post(
                 OPENAI_RESPONSES_URL,
                 json=body,

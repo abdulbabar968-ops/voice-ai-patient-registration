@@ -11,6 +11,7 @@ Usage:
 import argparse
 import os
 from pathlib import Path
+import ssl
 import sys
 
 import httpx
@@ -66,7 +67,7 @@ def build_assistant_payload(webhook_url: str, webhook_secret: str) -> dict:
         },
         "voice": {
             "provider": "deepgram",
-            "voiceId": "aura-luna-en",
+            "voiceId": "luna",
         },
         "endCallMessage": "Thank you for calling patient registration. Have a wonderful day!",
     }
@@ -96,7 +97,8 @@ def provision(area_code: str | None = None) -> None:
         "Content-Type": "application/json",
     }
 
-    with httpx.Client(base_url=VAPI_API_BASE, headers=headers, timeout=30.0) as client:
+    ssl_ctx = ssl.create_default_context()
+    with httpx.Client(base_url=VAPI_API_BASE, headers=headers, verify=ssl_ctx, timeout=30.0) as client:
         # Step 1: Create Vapi Assistant
         print(f"Creating Vapi assistant pointed at {webhook_url} ...")
         asst_payload = build_assistant_payload(webhook_url, webhook_secret)
@@ -108,25 +110,28 @@ def provision(area_code: str | None = None) -> None:
         print(f"  Assistant created: {assistant_id}")
 
         # Step 2: Provision a free U.S. Vapi phone number attached to this assistant
-        phone_payload: dict = {
-            "provider": "vapi",
-            "name": "Patient Registration Line",
-            "assistantId": assistant_id,
-        }
-        if area_code:
-            phone_payload["numberDesiredAreaCode"] = area_code
+        fallback_codes = [area_code] if area_code else []
+        fallback_codes.extend(["469", "832", "404", "312", "702", "206", "617", "213"])
 
         print("Provisioning free Vapi U.S. phone number ...")
-        phone_resp = client.post("/phone-number", json=phone_payload)
-        if phone_resp.status_code >= 400 and area_code:
-            print(f"  Area code {area_code} unavailable; retrying with any available U.S. area code ...")
-            phone_payload.pop("numberDesiredAreaCode", None)
+        phone_resp = None
+        for code in fallback_codes:
+            phone_payload: dict = {
+                "provider": "vapi",
+                "name": "Patient Registration Line",
+                "numberDesiredAreaCode": code,
+                "assistantId": assistant_id,
+            }
             phone_resp = client.post("/phone-number", json=phone_payload)
+            if phone_resp.status_code < 400:
+                break
+            print(f"  Area code {code} unavailable; trying next available U.S. area code ...")
 
-        if phone_resp.status_code >= 400:
+        if phone_resp is None or phone_resp.status_code >= 400:
             sys.exit(
                 f"Assistant {assistant_id} was created, but phone provisioning failed "
-                f"({phone_resp.status_code}): {phone_resp.text}\n"
+                f"({phone_resp.status_code if phone_resp else 'N/A'}): "
+                f"{phone_resp.text if phone_resp else ''}\n"
                 "You can attach a free Vapi phone number manually in https://dashboard.vapi.ai -> Phone Numbers."
             )
 
