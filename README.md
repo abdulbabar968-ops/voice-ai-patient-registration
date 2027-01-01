@@ -2,15 +2,15 @@
 
 A decoupled, modular **Voice AI Patient Registration System** that collects standard U.S. patient demographics over a real phone call, persists records in SQLite, exposes a validated REST API, and provides an independent React dashboard.
 
-## Live Demo
+## Live Demo (24/7 Cloud Hosted on Railway)
 
 - **Phone Number to Call**: `+1 (469) 257-3196` (`+14692573196`)
-- **API Base URL**: `https://reconfirm-zap-clothes.ngrok-free.dev`
-- **Swagger / OpenAPI Docs**: `https://reconfirm-zap-clothes.ngrok-free.dev/docs`
-- **Voice Prompt & Tools Config**: `https://reconfirm-zap-clothes.ngrok-free.dev/voice/config`
-- **Vapi Server Webhook**: `https://reconfirm-zap-clothes.ngrok-free.dev/voice/vapi/webhook`
-- **Twilio Incoming Webhook**: `https://reconfirm-zap-clothes.ngrok-free.dev/voice/twilio/incoming`
-- **Frontend Dashboard URL (Local)**: `http://localhost:5174`
+- **API Base URL**: `https://backend-production-f6907fea.up.railway.app`
+- **Frontend Dashboard URL**: `https://frontend-production-1382accf.up.railway.app`
+- **Swagger / OpenAPI Docs**: `https://backend-production-f6907fea.up.railway.app/docs`
+- **Voice Prompt & Tools Config**: `https://backend-production-f6907fea.up.railway.app/voice/config`
+- **Vapi Server Webhook**: `https://backend-production-f6907fea.up.railway.app/voice/vapi/webhook`
+- **Twilio Incoming Webhook**: `https://backend-production-f6907fea.up.railway.app/voice/twilio/incoming`
 
 ---
 
