@@ -51,33 +51,6 @@ body {
   color: var(--accent);
 }
 
-.api-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--muted);
-}
-
-.api-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #9ca3af;
-}
-
-.api-pill.online .api-dot {
-  background: #16a34a;
-}
-
-.api-pill.offline .api-dot {
-  background: var(--danger);
-}
-
 h1 {
   margin: 0 0 6px;
   font-size: 1.85rem;

@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  API_BASE_URL,
-  checkHealth,
   createPatient,
   deletePatient,
   fetchPatients,
@@ -20,7 +18,6 @@ export default function App() {
   const [listError, setListError] = useState('');
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [editingPatient, setEditingPatient] = useState(null);
-  const [apiOnline, setApiOnline] = useState(null);
 
   const [transcriptState, setTranscriptState] = useState({
     patient: null,
@@ -40,12 +37,6 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    checkHealth()
-      .then(() => setApiOnline(true))
-      .catch(() => setApiOnline(false));
   }, []);
 
   useEffect(() => {
@@ -104,14 +95,6 @@ export default function App() {
       <header className="page-header">
         <div className="header-top">
           <span className="eyebrow">Voice AI Intake Desk</span>
-          <span className={`api-pill ${apiOnline === true ? 'online' : apiOnline === false ? 'offline' : ''}`}>
-            <span className="api-dot" />
-            {apiOnline === true
-              ? `API Online (${API_BASE_URL})`
-              : apiOnline === false
-                ? `API Offline (${API_BASE_URL})`
-                : 'Checking API…'}
-          </span>
         </div>
         <h1>Patient Registration</h1>
         <p className="intro">
