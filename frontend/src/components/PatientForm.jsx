@@ -8,30 +8,36 @@ const REQUIRED = new Set([
   'phone_number', 'address_line_1', 'city', 'state', 'zip_code',
 ]);
 
-const CORE_FIELDS = [
-  { name: 'first_name', label: 'First name', maxLength: 50 },
-  { name: 'last_name', label: 'Last name', maxLength: 50 },
+const IDENTITY_FIELDS = [
+  { name: 'first_name', label: 'First name', placeholder: 'Jane', maxLength: 50 },
+  { name: 'last_name', label: 'Last name', placeholder: 'Davis', maxLength: 50 },
   { name: 'date_of_birth', label: 'Date of birth', placeholder: 'MM/DD/YYYY' },
   { name: 'sex', label: 'Sex', type: 'select', options: SEX_OPTIONS },
   { name: 'phone_number', label: 'Phone number', type: 'tel', placeholder: '(415) 555-0123' },
   { name: 'email', label: 'Email', type: 'email', placeholder: 'name@example.com' },
-  { name: 'address_line_1', label: 'Street address', span2: true },
-  { name: 'address_line_2', label: 'Apartment / Suite', span2: true },
-  { name: 'city', label: 'City', maxLength: 100 },
+];
+
+const ADDRESS_FIELDS = [
+  { name: 'address_line_1', label: 'Street address', placeholder: '742 Market Street', span2: true },
+  { name: 'address_line_2', label: 'Apartment / Suite', placeholder: 'Apt 4B (optional)', span2: true },
+  { name: 'city', label: 'City', placeholder: 'San Francisco', maxLength: 100 },
   { name: 'state', label: 'State', placeholder: 'CA', maxLength: 2 },
   { name: 'zip_code', label: 'ZIP code', placeholder: '94105' },
   { name: 'preferred_language', label: 'Preferred language' },
 ];
 
 const OPTIONAL_FIELDS = [
-  { name: 'insurance_provider', label: 'Insurance provider' },
-  { name: 'insurance_member_id', label: 'Insurance member ID' },
-  { name: 'emergency_contact_name', label: 'Emergency contact name' },
-  { name: 'emergency_contact_phone', label: 'Emergency contact phone', type: 'tel', placeholder: '(415) 555-0199' },
+  { name: 'insurance_provider', label: 'Insurance provider', placeholder: 'Blue Shield' },
+  { name: 'insurance_member_id', label: 'Member ID', placeholder: 'BS9920148' },
+  { name: 'emergency_contact_name', label: 'Emergency contact', placeholder: 'Full name' },
+  { name: 'emergency_contact_phone', label: 'Emergency phone', type: 'tel', placeholder: '(415) 555-0199' },
 ];
 
 const EMPTY = Object.fromEntries(
-  [...CORE_FIELDS, ...OPTIONAL_FIELDS].map((f) => [f.name, f.name === 'preferred_language' ? 'English' : ''])
+  [...IDENTITY_FIELDS, ...ADDRESS_FIELDS, ...OPTIONAL_FIELDS].map((f) => [
+    f.name,
+    f.name === 'preferred_language' ? 'English' : '',
+  ])
 );
 
 export default function PatientForm({ editingPatient, onSave, onCancelEdit }) {
@@ -43,11 +49,11 @@ export default function PatientForm({ editingPatient, onSave, onCancelEdit }) {
 
   useEffect(() => {
     if (!editingPatient) return setValues(EMPTY);
-    const populated = { ...EMPTY };
+    const next = { ...EMPTY };
     for (const key of Object.keys(EMPTY)) {
-      populated[key] = editingPatient[key] ?? (key === 'preferred_language' ? 'English' : '');
+      next[key] = editingPatient[key] ?? (key === 'preferred_language' ? 'English' : '');
     }
-    setValues(populated);
+    setValues(next);
     setFieldErrors({});
     setStatus({ type: '', message: '' });
   }, [editingPatient]);
@@ -87,7 +93,7 @@ export default function PatientForm({ editingPatient, onSave, onCancelEdit }) {
         <span>{label} {REQUIRED.has(name) && <em className="req">*</em>}</span>
         {type === 'select' ? (
           <select name={name} value={values[name]} onChange={onChange} required={REQUIRED.has(name)}>
-            <option value="">Select an option</option>
+            <option value="">Select</option>
             {options.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
           </select>
         ) : (
@@ -99,31 +105,40 @@ export default function PatientForm({ editingPatient, onSave, onCancelEdit }) {
   };
 
   return (
-    <section className="card">
+    <section className={`card form-card ${isEdit ? 'is-editing' : ''}`}>
       <div className="section-heading">
         <div>
-          <p className="kicker">{isEdit ? 'Editing record' : 'Registration'}</p>
-          <h2>{isEdit ? `${editingPatient.first_name} ${editingPatient.last_name}` : 'New patient'}</h2>
+          <p className="kicker">{isEdit ? 'Updating Patient' : 'New Intake'}</p>
+          <h2>{isEdit ? `${editingPatient.first_name} ${editingPatient.last_name}` : 'Register Patient'}</h2>
         </div>
         {isEdit
-          ? <button type="button" className="btn-ghost" onClick={onCancelEdit}>Cancel edit</button>
+          ? <button type="button" className="btn-ghost" onClick={onCancelEdit}>Cancel</button>
           : <span className="required-note">* Required</span>}
       </div>
 
-      <form className="form-grid" onSubmit={onSubmit} noValidate>
-        {CORE_FIELDS.map(renderField)}
-        <details className="span-2 optional-details" open={isEdit}>
-          <summary>Optional insurance &amp; emergency contact</summary>
+      <form className="intake-form" onSubmit={onSubmit} noValidate>
+        <div className="form-group-label">Identity &amp; Contact</div>
+        <div className="form-grid">{IDENTITY_FIELDS.map(renderField)}</div>
+
+        <div className="form-group-label">Address &amp; Language</div>
+        <div className="form-grid">{ADDRESS_FIELDS.map(renderField)}</div>
+
+        <details className="optional-details" open={isEdit}>
+          <summary>Insurance &amp; Emergency Contact (Optional)</summary>
           <div className="form-grid details-grid">{OPTIONAL_FIELDS.map(renderField)}</div>
         </details>
-        <div className="form-footer span-2">
-          <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Saving…' : isEdit ? 'Save changes' : 'Register patient →'}
-          </button>
-          {status.message && <p className={`status ${status.type}`} role="status" aria-live="polite">{status.message}</p>}
-        </div>
+
+        {status.message && (
+          <div className={`alert ${status.type}`} role="status" aria-live="polite">
+            {status.message}
+          </div>
+        )}
+
+        <button type="submit" className="btn-primary" disabled={submitting}>
+          {submitting ? 'Saving record…' : isEdit ? 'Save Changes' : 'Register Patient'}
+        </button>
       </form>
-      <p className="privacy-note">Demo intake dashboard — use synthetic test data only, never real PHI.</p>
+      <p className="privacy-note">Synthetic test data only — do not enter real patient PHI.</p>
     </section>
   );
 }

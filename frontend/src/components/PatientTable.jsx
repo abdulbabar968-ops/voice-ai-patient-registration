@@ -1,5 +1,9 @@
 import { formatPhone } from '../utils/formatters.js';
 
+function initials(first, last) {
+  return `${(first || '?')[0]}${(last || '')[0] || ''}`.toUpperCase();
+}
+
 export default function PatientTable({
   patients,
   loading,
@@ -11,18 +15,16 @@ export default function PatientTable({
   onDelete,
   onViewTranscripts,
 }) {
-  const hasFilters = Boolean(
-    filters.last_name || filters.date_of_birth || filters.phone_number
-  );
+  const hasFilters = Boolean(filters.last_name || filters.date_of_birth || filters.phone_number);
 
   return (
     <section className="card records-card">
       <div className="section-heading">
         <div>
-          <p className="kicker">Persistent directory</p>
-          <h2>Registered patients</h2>
+          <p className="kicker">Persistent Directory</p>
+          <h2>Registered Patients</h2>
         </div>
-        <span className="count">{patients.length}</span>
+        <span className="count">{patients.length} {patients.length === 1 ? 'record' : 'records'}</span>
       </div>
 
       <div className="filters-grid">
@@ -32,7 +34,7 @@ export default function PatientTable({
             type="search"
             value={filters.last_name}
             onChange={(e) => onFilterChange('last_name', e.target.value)}
-            placeholder="e.g. Doe"
+            placeholder="Search last name…"
           />
         </label>
         <label className="field">
@@ -55,12 +57,12 @@ export default function PatientTable({
         </label>
         {hasFilters && (
           <button type="button" className="btn-ghost clear-btn" onClick={onClearFilters}>
-            Clear
+            Reset
           </button>
         )}
       </div>
 
-      {error && <p className="status error">{error}</p>}
+      {error && <div className="alert error">{error}</div>}
 
       <div className="table-wrap">
         <table>
@@ -76,46 +78,33 @@ export default function PatientTable({
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td colSpan={6} className="empty">
-                  Loading patient records…
-                </td>
-              </tr>
+              <tr><td colSpan={6} className="empty">Loading patient records…</td></tr>
             ) : patients.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="empty">
-                  No active patient records match this filter.
-                </td>
-              </tr>
+              <tr><td colSpan={6} className="empty">No active patient records match this filter.</td></tr>
             ) : (
               patients.map((patient) => (
                 <tr key={patient.patient_id}>
                   <td>
-                    <div className="patient-name">
-                      {patient.first_name} {patient.last_name}
+                    <div className="patient-cell">
+                      <span className="avatar">{initials(patient.first_name, patient.last_name)}</span>
+                      <div>
+                        <div className="patient-name">{patient.first_name} {patient.last_name}</div>
+                        <div className="patient-sub">{patient.sex}{patient.insurance_provider ? ` · ${patient.insurance_provider}` : ''}</div>
+                      </div>
                     </div>
-                    <div className="patient-sub">{patient.sex}</div>
                   </td>
-                  <td>{patient.date_of_birth}</td>
-                  <td>{formatPhone(patient.phone_number)}</td>
+                  <td className="mono">{patient.date_of_birth}</td>
+                  <td className="mono">{formatPhone(patient.phone_number)}</td>
                   <td>
-                    {patient.city}, {patient.state} {patient.zip_code}
+                    <div>{patient.city}, {patient.state}</div>
+                    <div className="patient-sub">{patient.zip_code}</div>
                   </td>
-                  <td>{patient.preferred_language || 'English'}</td>
+                  <td><span className="lang-pill">{patient.preferred_language || 'English'}</span></td>
                   <td className="actions-cell">
-                    <button
-                      type="button"
-                      className="btn-sm"
-                      onClick={() => onViewTranscripts(patient)}
-                      title="View call transcripts"
-                    >
+                    <button type="button" className="btn-sm btn-calls" onClick={() => onViewTranscripts(patient)}>
                       Calls
                     </button>
-                    <button
-                      type="button"
-                      className="btn-sm"
-                      onClick={() => onEdit(patient)}
-                    >
+                    <button type="button" className="btn-sm" onClick={() => onEdit(patient)}>
                       Edit
                     </button>
                     <button
