@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ApiError } from '../api/patientsApi.js';
-import { cleanPayload } from '../utils/formatters.js';
+import { cleanPayload, toDateInputValue, todayIso } from '../utils/formatters.js';
 
 const SEX_OPTIONS = ['Male', 'Female', 'Other', 'Decline to Answer'];
 const REQUIRED = new Set([
@@ -11,7 +11,7 @@ const REQUIRED = new Set([
 const IDENTITY_FIELDS = [
   { name: 'first_name', label: 'First name', placeholder: 'Jane', maxLength: 50 },
   { name: 'last_name', label: 'Last name', placeholder: 'Davis', maxLength: 50 },
-  { name: 'date_of_birth', label: 'Date of birth', placeholder: 'MM/DD/YYYY' },
+  { name: 'date_of_birth', label: 'Date of birth', type: 'date', max: todayIso() },
   { name: 'sex', label: 'Sex', type: 'select', options: SEX_OPTIONS },
   { name: 'phone_number', label: 'Phone number', type: 'tel', placeholder: '(415) 555-0123' },
   { name: 'email', label: 'Email', type: 'email', placeholder: 'name@example.com' },
@@ -51,7 +51,9 @@ export default function PatientForm({ editingPatient, onSave, onCancelEdit }) {
     if (!editingPatient) return setValues(EMPTY);
     const next = { ...EMPTY };
     for (const key of Object.keys(EMPTY)) {
-      next[key] = editingPatient[key] ?? (key === 'preferred_language' ? 'English' : '');
+      const val = editingPatient[key];
+      if (key === 'date_of_birth') next[key] = toDateInputValue(val);
+      else next[key] = val ?? (key === 'preferred_language' ? 'English' : '');
     }
     setValues(next);
     setFieldErrors({});

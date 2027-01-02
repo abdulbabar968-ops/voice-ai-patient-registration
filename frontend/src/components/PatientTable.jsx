@@ -1,4 +1,4 @@
-import { formatPhone } from '../utils/formatters.js';
+import { formatPhone, todayIso } from '../utils/formatters.js';
 
 function initials(first, last) {
   return `${(first || '?')[0]}${(last || '')[0] || ''}`.toUpperCase();
@@ -40,10 +40,10 @@ export default function PatientTable({
         <label className="field">
           <span>Date of birth</span>
           <input
-            type="text"
+            type="date"
+            max={todayIso()}
             value={filters.date_of_birth}
             onChange={(e) => onFilterChange('date_of_birth', e.target.value)}
-            placeholder="MM/DD/YYYY"
           />
         </label>
         <label className="field">
